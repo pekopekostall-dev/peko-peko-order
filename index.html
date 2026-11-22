@@ -75,8 +75,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
     <br>Orders close daily at 7:00 PM (19:00). 每晚 7:00 截单。
     <br><br>
     <strong>Pickup only 目前只提供自取</strong>
-    Pickup is available Monday to Friday, from 12:30 PM to 7:00 PM, every 30 minutes.
-    <br>星期一至五开放取餐：中午 12:30 至晚上 7:00，每半小时一个时段。
+    Pickup is available Monday to Friday and Sunday, from 12:30 PM to 7:00 PM, every 30 minutes.
+    <br>星期一至五及星期日开放取餐：中午 12:30 至晚上 7:00，每半小时一个时段。星期六休息。
     <br><br>
     <strong>Payment confirms your order 付款后才最终确认订单</strong>
     Sending an order via WhatsApp is a request only. Your order is confirmed only after payment is successful and the shop confirms receipt.
@@ -190,8 +190,8 @@ Please verify payments before confirming orders.
     <label class="field" for="pickupDate">Pickup date 取餐日期 *</label>
     <input id="pickupDate" type="date" onchange="updatePickupDate()">
     <p id="dateHelp" style="font-size:12px;color:#666;line-height:1.5;margin:6px 0">
-  Closed every Saturday & Sunday. 星期六及星期日休息。
-  <br>Please select another pickup date. 请选择其他日期。
+  Closed every Saturday. 星期六休息。
+  <br>Sunday is open. 星期日照常接单。
 </p>
 
     <label class="field" for="pickupTime">Pickup time 取餐时间 *</label>
@@ -399,8 +399,8 @@ function isClosedPickupDate(dateString){
   const date = new Date(parts[0], parts[1] - 1, parts[2]);
   const day = date.getDay();
 
-  // Saturday = 6, Sunday = 0
-  return day === 0 || day === 6;
+  // Saturday = 6 is closed; Sunday = 0 is open.
+  return day === 6;
 }
 
 function setMinimumDate(){
@@ -409,7 +409,7 @@ function setMinimumDate(){
 
   // Orders close daily at 7:00 PM. After cutoff, next available date is used.
   if(now.getHours() >= 19) min.setDate(min.getDate() + 1);
-  while(min.getDay() === 0 || min.getDay() === 6){
+  while(min.getDay() === 6){
     min.setDate(min.getDate() + 1);
   }
 
@@ -434,12 +434,12 @@ function updatePickupDate(){
   }
   if(isClosedPickupDate(input.value)){
     input.value = "";
-    help.textContent = "We are closed on Saturdays and Sundays. 星期六及星期日休息。";
+    help.textContent = "We are closed on Saturdays. 星期六休息，星期日照常接单。";
     help.style.color = "#b00020";
     return;
   }
   if(input.value < input.min){
-    help.textContent = "Please choose today or a later weekday. 请选择今天或之后的工作日。";
+    help.textContent = "Please choose today or a later available day. 请选择今天或之后的开放日期。";
     help.style.color = "#b00020";
     return;
   }
